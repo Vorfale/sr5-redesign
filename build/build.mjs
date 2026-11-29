@@ -35,7 +35,7 @@ const BUILD = path.dirname(fileURLToPath(import.meta.url));
 const LAB = path.resolve(env.SR5_LAB ?? path.join(BUILD, '../..')); // the workspace: modules/sr5-redesign-build/..
 const ROOT = path.resolve(env.SR5_ROOT ?? LAB);
 const FORK = path.resolve(env.SR5_FORK ?? path.join(LAB, 'src/SR5-FoundryVTT'));
-const STOCK = path.resolve(env.SR5_STOCK ?? path.join(LAB, 'src/sr5-stock-0.37.8'));
+const STOCK = path.resolve(env.SR5_STOCK ?? path.join(LAB, 'src/sr5-stock-0.38.0'));
 const MOD = path.resolve(env.SR5_MODULE_OUT ?? path.join(LAB, 'modules/sr5-redesign'));
 const RU = env.SR5_RU_OUT === '' ? null : path.resolve(env.SR5_RU_OUT ?? path.join(LAB, 'modules/sr5-ru'));
 const INPUTS_FILE = path.resolve(env.SR5_INPUTS_FILE ?? path.join(BUILD, 'bundle-inputs.txt'));
@@ -59,6 +59,9 @@ const esbuild = require('esbuild');
 const sass = require('sass');
 
 const stockVersion = JSON.parse(fs.readFileSync(path.join(STOCK, 'system.json'), 'utf8')).version;
+// the oldest system the build works with: the first patch of the release's minor version (the bundled system parts are
+// that release's, and 0.38 changed what the sheet reads)
+const stockMinimum = `${stockVersion.split('.').slice(0, 2).join('.')}.0`;
 const version = process.argv[2] ?? JSON.parse(fs.readFileSync(path.join(MOD, 'module.json'), 'utf8')).version;
 
 const read = file => fs.readFileSync(file, 'utf8');
@@ -77,10 +80,12 @@ const rewritePaths = text => SYSTEM_COPIES.reduce(
     text.replaceAll(`${SYSTEM_V2}/actor/redesign/`, `${MODULE_PATH}/`));
 
 /**
- * Data the fork (system 0.38) reads elsewhere than the release: 0.38 moved the computed essence from
- * technology.calculated.essence to technology.essence. Applied to every template the module ships.
+ * Data the fork (system 0.38) reads elsewhere than a 0.37 release: 0.38 moved the computed essence from
+ * technology.calculated.essence to technology.essence. Applied to every template the module ships, in a build for 0.37
+ * only (built for 0.38, the fork's paths are the release's).
  */
-const DATA_PATHS = [['item.system.technology.essence', 'item.system.technology.calculated.essence']];
+const stockBefore038 = /^0\.([0-2]?\d|3[0-7])\./.test(stockVersion);
+const DATA_PATHS = stockBefore038 ? [['item.system.technology.essence', 'item.system.technology.calculated.essence']] : [];
 const mapData = text => DATA_PATHS.reduce((out, [from, to]) => out.replaceAll(from, to), text);
 const prepareTemplate = text => mapData(rewritePaths(text));
 
@@ -361,7 +366,7 @@ const manifest = {
     } : {}),
     compatibility: { minimum: '14', verified: '14.369' },
     relationships: {
-        systems: [{ id: 'shadowrun5e', type: 'system', compatibility: { minimum: '0.37.0', verified: stockVersion } }],
+        systems: [{ id: 'shadowrun5e', type: 'system', compatibility: { minimum: stockMinimum, verified: stockVersion } }],
     },
     esmodules: ['scripts/sheet.mjs'],
     // the modules' layer, above the system's: other modules' rules and their utility classes (Tailwind's sublayer)
@@ -388,7 +393,7 @@ if (RU) {
         version,
         authors: [{ name: 'Ravefale' }],
         compatibility: { minimum: '14', verified: '14.369' },
-        relationships: { systems: [{ id: 'shadowrun5e', type: 'system', compatibility: { minimum: '0.37.0' } }] },
+        relationships: { systems: [{ id: 'shadowrun5e', type: 'system', compatibility: { minimum: stockMinimum } }] },
         languages: [{ lang: 'ru', name: 'Русский', path: 'lang/ru.json' }],
         license: 'LICENSE',
     }, null, 4)}\n`);

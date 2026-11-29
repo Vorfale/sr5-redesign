@@ -171,6 +171,11 @@ export type RedesignPartContext = CharacterSheetData & RedesignSheetData & {
     qualities?: { positive: SR5Item[]; negative: SR5Item[] };
     implantInventory?: string;
     tabEmpty?: boolean;
+    /** The Magic tab under system 0.38: alchemical spells (formulae) and preparations have cards of their own. */
+    alchemy?: boolean;
+    oneListSpells?: SR5Item[];
+    alchemicalSpellList?: SR5Item[];
+    alchemyAddData?: Record<string, string>;
     showQualities?: boolean;
     skillGroups?: unknown[];
 };
@@ -195,7 +200,7 @@ const BIO_CARD_TYPES = ['quality_positive', 'quality_negative', 'metamagic', 'ec
 
 // list types shown as collapsible cards in the magic and social tabs (spell categories have their own keys)
 const CARD_TABLE_TYPES = ['adept_power', 'spell', 'spell_all', 'combatspells', 'detectionspells', 'healthspells', 'illusionspells',
-    'manipulationspells', 'ritual', 'call_in_action', 'sin', 'lifestyle', 'contact'];
+    'manipulationspells', 'alchemical_spells', 'preparation', 'ritual', 'call_in_action', 'sin', 'lifestyle', 'contact'];
 
 /** A card of an item tab by item type (the inventory's, the augmentations'), as the templates read it. */
 type OwnGroupSection = { type?: string; label: string; items: SR5Item[]; isOpen?: boolean };
@@ -750,6 +755,20 @@ export class SR5RedesignActorSheet extends SR5CharacterSheet {
         // the magic tab's view (play mode; edit mode by category, where each card adds its own spells)
         const spellGrouping = this.isPlayMode ? this.#spellGrouping() : SPELL_GROUPINGS[0];
         partContext.spellsOneList = partId === 'magic' && spellGrouping.mode === 'none';
+        // alchemy (system 0.38, SR5#304-306): an alchemical spell is a formula for preparations, not a spell to cast;
+        // the system lists them apart (its spells by category hold the others), the formulae and the preparations
+        // get cards of their own
+        if (partId === 'magic') {
+            const spells = (partContext.itemType as Record<string, SR5Item[]> | undefined)?.spell ?? [];
+            const alchemical = (spell: SR5Item) => !!(spell.system as { alchemical?: boolean }).alchemical;
+            partContext.alchemy = 'preparation' in (CONFIG.Item.dataModels ?? {});
+            partContext.oneListSpells = partContext.alchemy ? spells.filter(spell => !alchemical(spell)) : spells;
+            if (partContext.alchemy) {
+                partContext.alchemicalSpellList = spells.filter(alchemical).sort((a, b) => a.name.localeCompare(b.name));
+                // the add button of the formulae card makes an alchemical spell (the system reads data-alchemical)
+                partContext.alchemyAddData = { alchemical: 'true' };
+            }
+        }
         // by category, the spells put in own groups go to those groups' cards (one list shows them all)
         if (partId === 'magic' && !partContext.spellsOneList && partContext.spells) {
             const split = this.#ownGroupSpellCards(partContext.spells);
@@ -3286,9 +3305,17 @@ export class SR5RedesignActorSheet extends SR5CharacterSheet {
     /**
      * The inventories as the system draws them, and the items it hid below a parent that cannot hold them (b181,
      * _isAttached) back in their inventory, as any loose item: the system skips every item whose parent is on the actor.
+     * Synchronous when the system's is (0.38 assigns the result without awaiting it: a promise here left every
+     * inventory empty), a promise when the system's is one (0.37).
      */
-    override async _prepareItemsInventory() {
-        const inventories = await super._prepareItemsInventory();
+    override _prepareItemsInventory() {
+        const inventories = super._prepareItemsInventory() as ReturnType<SR5CharacterSheet['_prepareItemsInventory']> | Promise<Awaited<ReturnType<SR5CharacterSheet['_prepareItemsInventory']>>>;
+        return (inventories instanceof Promise
+            ? inventories.then(resolved => this.#withStrayItems(resolved))
+            : this.#withStrayItems(inventories)) as ReturnType<SR5CharacterSheet['_prepareItemsInventory']>;
+    }
+
+    #withStrayItems(inventories: Awaited<ReturnType<SR5CharacterSheet['_prepareItemsInventory']>>) {
         const handled = this.getHandledItemTypes();
         const strays = this.actor.items.filter(item => !handled.includes(item.type)
             && this.actor.items.has((item.system as { parentId?: string | null }).parentId ?? '') && !this._isAttached(item));

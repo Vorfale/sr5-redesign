@@ -130,9 +130,9 @@ Install it on the machine that **hosts** the game; players who connect get it au
 | | Required | Checked with |
 |---|---|---|
 | Foundry VTT | v14 | 14.369 |
-| Shadowrun 5e system | 0.37 | 0.37.8 |
+| Shadowrun 5e system | 0.38 | 0.38.0 |
 
-A newer system version may need a new version of the module. UI skins such as Carolingian UI can be used alongside.
+A newer system version may need a new version of the module. For system 0.37, use module 0.3.69. UI skins such as Carolingian UI can be used alongside.
 
 ## Credits and license
 

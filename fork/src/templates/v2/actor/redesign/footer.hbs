@@ -48,15 +48,28 @@
     </div>
     {{/if}}
     {{#if isVehicle}}
-    {{!-- a vehicle's bookkeeping: what it costs to get (availability, price; SR5#461), then its source --}}
+    {{!-- a vehicle's bookkeeping: what it costs to get (availability, price; SR5#461), then its source.
+          Availability is text up to system 0.37; from 0.38 a number with a restriction (R / F) and their label. --}}
     <div class="ledger availability">
         <span class="ledger-button ledger-icon" aria-hidden="true"><i class="fas fa-store"></i></span>
         {{#if @root.isEditMode}}
+            {{#if systemFields.availability.fields.base}}
+            <label><span class="caption">{{localize "SR5.Availability"}}</span>
+                {{formInput systemFields.availability.fields.base value=source.system.availability.base classes="uninput short" rootId=rootId}}</label>
+            <label data-tooltip="SR5.AvailabilityRestriction"><span class="sr-only">{{localize "SR5.AvailabilityRestriction"}}</span>
+                {{formInput systemFields.availability.fields.restriction value=source.system.availability.restriction
+                            choices=config.availabilityRestrictionSuffixes localize=true classes="uninput short" rootId=rootId}}</label>
+            {{else}}
             <label><span class="caption">{{localize "SR5.Availability"}}</span>
                 {{formInput systemFields.availability value=source.system.availability classes="uninput short" rootId=rootId}}</label>
+            {{/if}}
         {{else}}
             <span class="caption">{{localize "SR5.Availability"}}</span>
+            {{#if systemFields.availability.fields.base}}
+            <span class="value">{{#if (and system.availability.label (ne system.availability.label "0"))}}{{system.availability.label}}{{else}}&ndash;{{/if}}</span>
+            {{else}}
             <span class="value">{{#if system.availability}}{{system.availability}}{{else}}&ndash;{{/if}}</span>
+            {{/if}}
         {{/if}}
     </div>
     <div class="ledger nuyen">
