@@ -1,0 +1,6 @@
+{{!-- An alchemical preparation (system 0.38, SR5#304-306): force, potency now / at creation, its trigger --}}
+<label class="prop-dup" data-prop="stat"><i class="prop-icon fas fa-bolt" aria-hidden="true"></i>{{localize "SR5.Force"}}&nbsp;{{item.system.force}}</label>
+<label class="prop-dup" data-prop="stat" data-tooltip="SR5.Tooltips.Preparation.Potency"><i class="prop-icon fas fa-flask" aria-hidden="true"></i>{{localize "SR5.Preparation.Potency"}}&nbsp;{{item.system.potency.value}}/{{item.system.potency.base}}</label>
+{{#if item.system.trigger}}
+    <label class="prop-dup" data-prop="kind"><i class="prop-icon fas fa-hourglass-half" aria-hidden="true"></i>{{localizeOb item.system.trigger @root.config.preparationTriggers}}</label>
+{{/if}}

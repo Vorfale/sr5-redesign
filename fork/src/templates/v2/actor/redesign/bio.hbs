@@ -3,7 +3,7 @@
       columns from the block, an Add button, and in play mode it collapses from the header or its chevron (shares the
       inventory's toggleExpanded state, keys in BIO_CARD_TYPES). The quality cards drop the type column (the card says
       it) and their Add button creates a quality of that type (data-quality-type, see
-      SR5CharacterSheetRedesign#_handleCreateItem); the metamagic card keeps the initiation grade in its header. In play
+      SR5CharacterSheetRedesign#_handleCreateItem); the metamagic card keeps the initiation grade in its header, the echo card the submersion grade. In play
       mode an empty list is left out, and a tab with nothing at all shows the tab's empty state; edit mode keeps every
       card (with its empty row) so entries can be added. --}}
 {{#*inline "bioCard"}}
@@ -65,7 +65,20 @@
             {{/bioCard}}
         {{/if}}
         {{#if emerged}}
-            {{#> bioCard type='echo' addType='echo' label='SR5.Echoes' list=itemType.echo }}{{/bioCard}}
+            {{!-- the submersion grade in its header, as the metamagic card's initiation grade (the system's echo header
+                  since 0.38) --}}
+            {{#> bioCard type='echo' addType='echo' label='SR5.Echoes' list=itemType.echo }}
+                <div class="list-item-col lane-note">
+                    <label>
+                        {{localize "SR5.Submersion"}}&nbsp;
+                        {{#if @root.isEditMode}}
+                            {{formInput @root.systemFields.technomancer.fields.submersion value=@root.source.system.technomancer.submersion rootId=@root.rootId classes="short skinny"}}
+                        {{else}}
+                            {{@root.system.attributes.submersion.value}}
+                        {{/if}}
+                    </label>
+                </div>
+            {{/bioCard}}
         {{/if}}
     {{/ife}}
 {{/if}}

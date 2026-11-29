@@ -34,8 +34,8 @@
     {{!-- one list (the view button, play mode): every spell in one table, its category a column of its own
           (SR5CharacterSheetRedesign#addSpellCategoryColumn); else a card per category --}}
     {{#if spellsOneList}}
-    {{#if itemType.spell.length}}
-        {{#> 'systems/shadowrun5e/dist/templates/v2/actor/redesign/card-table.hbs' partial='spell' type='spell_all' addType='spell' label='SR5.Spell.Spells' list=itemType.spell}}
+    {{#if oneListSpells.length}}
+        {{#> 'systems/shadowrun5e/dist/templates/v2/actor/redesign/card-table.hbs' partial='spell' type='spell_all' addType='spell' label='SR5.Spell.Spells' list=oneListSpells}}
             <div class="list-item-col spell-category-col"><label>{{localize "SR5.Redesign.ListFilter.SpellCategory"}}</label></div>
             {{> spellColumns}}
         {{/'systems/shadowrun5e/dist/templates/v2/actor/redesign/card-table.hbs'}}
@@ -64,6 +64,21 @@
     {{#each ownGroups as |group|}}
         {{#> 'systems/shadowrun5e/dist/templates/v2/actor/redesign/own-group.hbs' group=group }}{{> spellColumns}}{{/'systems/shadowrun5e/dist/templates/v2/actor/redesign/own-group.hbs'}}
     {{/each}}
+    {{/if}}
+
+    {{!-- alchemy (system 0.38, SR5#304-306): the alchemical spells are formulae, listed apart from the spells (rolling
+          one creates a preparation), then the preparations made from them (rolling one fires its trigger) --}}
+    {{#if alchemy}}
+        {{#if (or @root.isEditMode alchemicalSpellList.length)}}
+            {{#> 'systems/shadowrun5e/dist/templates/v2/actor/redesign/card-table.hbs' partial='spell' type='alchemical_spells' addType='spell' addData=alchemyAddData label='SR5.Preparation.Formulae' list=alchemicalSpellList}}{{> spellColumns}}{{/'systems/shadowrun5e/dist/templates/v2/actor/redesign/card-table.hbs'}}
+        {{/if}}
+        {{#if (or @root.isEditMode itemType.preparation.length)}}
+            {{#> 'systems/shadowrun5e/dist/templates/v2/actor/redesign/card-table.hbs' partial='preparation' type='preparation' addType='preparation' label='SR5.Labels.ActorSheet.Preparations' list=itemType.preparation}}
+                <div class="list-item-col skinny-col"><label>{{localize "SR5.Force"}}</label></div>
+                <div class="list-item-col thicc-col"><label>{{localize "SR5.Preparation.FIELDS.trigger.label"}}</label></div>
+                <div class="list-item-col skinny-col"><label>{{localize "SR5.Preparation.Potency"}}</label></div>
+            {{/'systems/shadowrun5e/dist/templates/v2/actor/redesign/card-table.hbs'}}
+        {{/if}}
     {{/if}}
 
     {{#if (or @root.isEditMode itemType.ritual.length)}}

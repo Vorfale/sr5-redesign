@@ -12,12 +12,32 @@ newest first.
 - After 1.0: [Semantic Versioning](https://semver.org/). MAJOR means breaking for users: the format of flags or
   settings, or dropped support for a Foundry or system version.
 - The system dependency lives in `module.json` (relationships), not in the version number.
-- Currently built for the Shadowrun 5e system 0.37.x (verified 0.37.8), Foundry v14.
+- Currently built for the Shadowrun 5e system 0.38.x (verified 0.38.0), Foundry v14. 0.3.69 is the last version for
+  system 0.37.
 
 Versions up to 0.3.47 were numbered before this scheme was written down: under it, 0.3.41 (the vehicle and drone
 sheet) would have been a minor release.
 
 ## [Unreleased]
+
+## [0.4.0] - 2026-11-30
+
+### Changed
+- Built for the Shadowrun 5e system 0.38 (0.38.0 or newer). On system 0.37 stay on 0.3.69: this version does not run
+  there.
+
+### Added
+- Magic tab: alchemy from system 0.38. Alchemical spells (formulae) get a card of their own, apart from the spells;
+  rolling a formula creates a preparation. A Preparations card shows each preparation's force, trigger and potency
+  (now / at creation, the time left on hover); rolling one fires its trigger.
+- Bio tab: the echo card shows the submersion grade in its header, as the metamagic card shows the initiation grade.
+- Vehicle sheet: availability with its restriction (R or F), as system 0.38 stores it: two fields in edit mode, the
+  label (such as 6R) in play mode.
+
+### Fixed
+- With system 0.38: every inventory stayed empty, on the Inventory tab and on the tabs drawn from inventories
+  (Augmentations, own groups).
+- With system 0.38: the Essence column of the augmentations was empty.
 
 ## [0.3.69] - 2026-11-05
 
